@@ -1,0 +1,11 @@
+{
+  "name": "NextGen QE API health check",
+  "request": {
+    "method": "GET",
+    "url": "http://localhost:3001/api/v1/health"
+  },
+  "expect": {
+    "status": 200,
+    "bodyContains": "\"status\":\"ok\""
+  }
+}
