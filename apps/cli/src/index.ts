@@ -9,15 +9,18 @@ type ApiTest = {
 
 async function run(filePath: string): Promise<number> {
   const definition = JSON.parse(await readFile(filePath, "utf8")) as ApiTest;
-  const method = definition.request.method ?? "GET";
-  const response = await fetch(definition.request.url, {
-    method,
-    headers: definition.request.headers,
-    body: definition.request.body === undefined ? undefined : JSON.stringify(definition.request.body)
-  });
+  const request: RequestInit = { method: definition.request.method ?? "GET" };
+  if (definition.request.headers) request.headers = definition.request.headers;
+  if (definition.request.body !== undefined) {
+    request.body = JSON.stringify(definition.request.body);
+    if (!definition.request.headers) request.headers = { "content-type": "application/json" };
+  }
+
+  const response = await fetch(definition.request.url, request);
   const responseText = await response.text();
   const statusPassed = response.status === definition.expect.status;
-  const bodyPassed = definition.expect.bodyContains === undefined ||
+  const bodyPassed =
+    definition.expect.bodyContains === undefined ||
     responseText.includes(definition.expect.bodyContains);
   const passed = statusPassed && bodyPassed;
 
