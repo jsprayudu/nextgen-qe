@@ -4,15 +4,15 @@
 
 NextGen QE is an open-source, TypeScript-first quality engineering platform designed to bring test authoring, execution, reporting and governance into one extensible workflow.
 
-> Project status: early-stage MVP. Interfaces and package boundaries may evolve as the platform develops.
+> Project status: early-stage MVP. The first runnable slice includes a NestJS health API and a TypeScript CLI for HTTP/API checks.
 
-## Vision
+## Current MVP
 
-- One execution model for browser, API and command-line checks.
-- Reusable contracts and a pluggable execution engine.
-- Clear, machine-readable results and human-friendly reports.
-- Local-first development with Docker-backed services.
-- CI-ready workflows that can run in GitHub Actions and other CI systems.
+- NestJS API with a health endpoint.
+- TypeScript CLI that executes JSON-defined HTTP requests.
+- Assertions for expected HTTP status and response-body text.
+- Example API health-check definition.
+- pnpm workspace structure and GitHub Actions workflow.
 
 ## Planned technology
 
@@ -21,10 +21,10 @@ NextGen QE is an open-source, TypeScript-first quality engineering platform desi
 | Web dashboard | React, TypeScript, Vite |
 | API service | NestJS, TypeScript |
 | Persistence | PostgreSQL, Prisma |
-| CLI | TypeScript, Commander |
+| CLI | TypeScript |
 | Validation | Zod |
 | Unit testing | Vitest |
-| Automation adapters | Playwright foundation and native HTTP/API adapter |
+| Automation adapters | Native HTTP/API adapter and browser automation foundation |
 | Local infrastructure | Docker Compose |
 | CI | GitHub Actions |
 | Monorepo | pnpm workspaces |
@@ -33,41 +33,51 @@ NextGen QE is an open-source, TypeScript-first quality engineering platform desi
 
 ```text
 apps/
-  web/                 React dashboard
-  api/                 NestJS API
-  cli/                 Command-line interface
+  api/                 NestJS API service
+  cli/                 TypeScript command-line runner
+  web/                 Planned React dashboard
 packages/
-  contracts/           Shared types and schemas
-  core-engine/         Execution orchestration
-  http-adapter/        HTTP/API execution adapter
-  browser-adapter/     Browser automation adapter
-  reporting-engine/    Result normalization and reporting
-  shared/              Shared utilities
-prisma/                Database schema and migrations
-examples/              Example test definitions
+  contracts/           Shared types and schemas (planned)
+  core-engine/         Execution orchestration (planned)
+  http-adapter/        HTTP/API execution adapter (planned)
+  browser-adapter/     Browser automation adapter (planned)
+  reporting-engine/    Result normalization and reporting (planned)
+  shared/              Shared utilities (planned)
+examples/              JSON test definitions
 docs/                  Architecture and contributor documentation
-infrastructure/        Docker Compose and local infrastructure
 .github/workflows/     Continuous integration
 ```
 
 ## Getting started
 
-The repository is being bootstrapped in stages. The initial commit establishes the architecture, workspace conventions and contribution workflow. Application packages and runnable examples will be added incrementally.
-
 ### Prerequisites
 
 - Node.js 20 or later
 - pnpm 9 or later
-- Docker Desktop (for PostgreSQL and local services)
 
-### Setup
+### Install dependencies
 
 ```bash
 corepack enable
 pnpm install
 ```
 
-When the workspace applications and Docker Compose services are available, their individual startup commands will be documented here and in `docs/development.md`.
+### Start the API
+
+```bash
+pnpm --filter @nextgen-qe/api start:dev
+```
+
+Health endpoint: `http://localhost:3001/api/v1/health`.
+
+### Build and run the CLI
+
+```bash
+pnpm --filter @nextgen-qe/cli build
+node apps/cli/dist/index.js run examples/api-health-check.json
+```
+
+Start the API before running the example. The CLI exits with code 0 when all configured assertions pass and a non-zero code when a test fails.
 
 ## Product principles
 
@@ -79,7 +89,7 @@ When the workspace applications and Docker Compose services are available, their
 
 ## Security and responsible disclosure
 
-Do not commit credentials, access tokens, customer data or production test data. See [SECURITY.md](SECURITY.md) for reporting guidance.
+Do not commit credentials, access tokens, customer data or production test data. Before enabling hosted execution for untrusted users, implement outbound URL allow-listing, private-network and cloud-metadata blocking, redirect revalidation, timeouts, response-size limits, secret redaction and isolated workers. See [SECURITY.md](SECURITY.md) for reporting guidance.
 
 ## Contributing
 
