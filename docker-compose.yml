@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: nextgen-qe-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: nextgen
+      POSTGRES_PASSWORD: nextgen
+      POSTGRES_DB: nextgen_qe
+    ports:
+      - "5432:5432"
+    volumes:
+      - nextgen-qe-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nextgen -d nextgen_qe"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  nextgen-qe-postgres-data:
