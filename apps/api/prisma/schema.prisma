@@ -1,0 +1,51 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum ExecutionStatus {
+  QUEUED
+  RUNNING
+  PASSED
+  FAILED
+  CANCELLED
+}
+
+enum TestResultStatus {
+  PASSED
+  FAILED
+  SKIPPED
+}
+
+model ExecutionRun {
+  id          String          @id @default(cuid())
+  name        String
+  status      ExecutionStatus @default(QUEUED)
+  startedAt   DateTime?
+  completedAt DateTime?
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  results     TestResult[]
+
+  @@index([createdAt])
+  @@index([status, createdAt])
+}
+
+model TestResult {
+  id           String           @id @default(cuid())
+  executionRunId String
+  name         String
+  status       TestResultStatus
+  durationMs   Int?
+  errorMessage String?          @db.Text
+  details      Json?
+  createdAt    DateTime         @default(now())
+  executionRun ExecutionRun     @relation(fields: [executionRunId], references: [id], onDelete: Cascade)
+
+  @@index([executionRunId])
+  @@index([status])
+}
