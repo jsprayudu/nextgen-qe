@@ -79,6 +79,18 @@ node apps/cli/dist/index.js run examples/api-health-check.json
 
 Start the API before running the example. The CLI exits with code 0 when all configured assertions pass and a non-zero code when a test fails.
 
+## Platform foundation (in progress)
+
+The `feature/platform-foundation` branch adds the first persistence slice:
+
+- Prisma schema for execution runs and individual test results.
+- PostgreSQL local development service through Docker Compose.
+- NestJS endpoints to create, list and retrieve execution history, and update run status.
+- Vitest unit tests for execution persistence behavior.
+- GitHub Actions checks for Prisma generation, database schema validation, typechecking, unit tests, build and formatting.
+
+See [platform foundation setup](docs/platform-foundation.md) for local database instructions and API examples. These changes are under CI validation and are not yet merged into `main`.
+
 ## Product principles
 
 1. **Extensible:** adapters and reporters should be replaceable.
