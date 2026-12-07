@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, "feature/**"]
   pull_request:
     branches: [main]
 
@@ -10,26 +10,48 @@ permissions:
   contents: read
 
 jobs:
-  repository-checks:
-    name: Repository checks
+  quality:
+    name: Build, typecheck and test
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: nextgen
+          POSTGRES_PASSWORD: nextgen
+          POSTGRES_DB: nextgen_qe
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U nextgen -d nextgen_qe"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DATABASE_URL: postgresql://nextgen:nextgen@localhost:5432/nextgen_qe?schema=public
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
         with:
-          version: 9
-
+          version: 9.15.0
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 20
           cache: pnpm
-
       - name: Install dependencies
         run: pnpm install --no-frozen-lockfile
-
+      - name: Generate Prisma client
+        run: pnpm db:generate
+      - name: Apply database migrations
+        run: pnpm --filter @nextgen-qe/api exec prisma db push
+      - name: Typecheck
+        run: pnpm typecheck
+      - name: Unit tests
+        run: pnpm test
+      - name: Build
+        run: pnpm build
       - name: Check formatting
         run: pnpm format:check
